@@ -5,6 +5,7 @@ export interface CatalogEntry {
     summary: string;
     description?: string;
     categories: string[];
+    searchTerms?: string[];
     repository: string;
     homepage?: string;
     publisher?: string;
