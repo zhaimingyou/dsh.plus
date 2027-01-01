@@ -14,7 +14,7 @@
 
 - **实时数据**：host 侧实时读取 dsh.plus 的公开目录契约 `/v1/plugins` 与 `/plugin-index.json`，网站更新即同步，无需额外部署。
 - **双语**：跟随 DSH 界面语言（zh / en）加载对应语言的简介。
-- **搜索 / 分类 / 排序**：名称与简介搜索、六分类筛选、按 Star / 更新时间 / 名称排序。
+- **搜索 / 分类 / 排序**：按名称或简介搜索，按分类筛选，按 Star、更新时间或名称排序。也可输入完整的插件 ID、npm 包名、关键词或卡片上的 `github:owner/repo`。
 - **一键复制安装命令**：`dsh plugin --profile web add github:<owner>/<repo>`，可复制到 DSH CLI。
 - **GitHub 跳转**：每张卡片直达插件仓库，并展示 Star、协议、作者、最近更新时间与封面。
 - **安全边界**：所有远程字段按 DSH Community Market 契约清洗、URL 重新校验，绝不透传安装脚本或凭据。
@@ -50,7 +50,7 @@ dsh plugin --profile web add dsh.plus
 npm install
 npm run typecheck   # host + client 双项目类型检查
 npm run build       # tsc 编译 host + tsdown 打包 client
-npm run check       # typecheck + build + preflight 守护
+npm run check       # typecheck + 搜索测试 + build + preflight 守护
 ```
 
 产物：`lib/`（host，ESM）+ `client/client.js`（浏览器工厂 bundle，已提交）。发布前 `prepack` 会自动构建并跑 `preflight`，校验 `cordis.patch.yml` 的 name 与 bundle 的 loader id 与包名一致。
@@ -66,6 +66,7 @@ src/
 └── client/              # 浏览器半侧（tsdown 打包）
     ├── index.ts         # 注册 settings.section
     ├── CatalogSection.tsx   # 画廊 UI
+    ├── search.ts            # 目录搜索与安装标识显示
     ├── styles.ts        # 样式（跟随 DSH 设计 token）
     ├── locales.ts       # zh/en 文案
     └── types.ts         # 目录数据类型

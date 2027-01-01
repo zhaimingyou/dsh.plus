@@ -6,6 +6,28 @@ window.__ModuleLoader__.load({ id: "dsh.plus", factory: (require) => {
 		Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 		let react = require("react");
 		let react_jsx_runtime = require("react/jsx-runtime");
+		//#region src/client/search.ts
+		/** `dsh plugin --profile web add github:owner/repo` -> `github:owner/repo`.
+		* The full command stays on the title tooltip and is what Copy writes. */
+		function shortSpec(install) {
+			const index = install.indexOf(" add ");
+			return index === -1 ? install : install.slice(index + 5);
+		}
+		function matchesQuery(entry, q) {
+			if (q === "") return true;
+			if ([
+				entry.name,
+				entry.summary,
+				entry.publisher ?? "",
+				...entry.categories
+			].join("\0").toLowerCase().includes(q)) return true;
+			return [
+				entry.id,
+				shortSpec(entry.install),
+				...entry.searchTerms ?? []
+			].some((term) => term.toLowerCase() === q);
+		}
+		//#endregion
 		//#region src/client/types.ts
 		const CATEGORY_IDS = [
 			"agent",
@@ -33,12 +55,6 @@ window.__ModuleLoader__.load({ id: "dsh.plus", factory: (require) => {
 		function formatStars(stars) {
 			if (stars >= 1e3) return (stars / 1e3).toFixed(1).replace(/\.0$/, "") + "k";
 			return String(stars);
-		}
-		/** `dsh plugin --profile web add github:owner/repo` -> `github:owner/repo`.
-		* The full command stays on the title tooltip and is what Copy writes. */
-		function shortSpec(install) {
-			const index = install.indexOf(" add ");
-			return index === -1 ? install : install.slice(index + 5);
 		}
 		async function copyText(text) {
 			try {
@@ -107,13 +123,7 @@ window.__ModuleLoader__.load({ id: "dsh.plus", factory: (require) => {
 				const q = query.trim().toLowerCase();
 				const sorted = [...entries.filter((entry) => {
 					if (category !== "all" && !entry.categories.includes(category)) return false;
-					if (q === "") return true;
-					return [
-						entry.name,
-						entry.summary,
-						entry.publisher ?? "",
-						...entry.categories
-					].join("\0").toLowerCase().includes(q);
+					return matchesQuery(entry, q);
 				})];
 				switch (sort) {
 					case "stars-desc":

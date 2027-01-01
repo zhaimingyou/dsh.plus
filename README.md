@@ -14,7 +14,7 @@ A [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) plug
 
 - **Live data**: the host fetches dsh.plus’s public catalog contract (`/v1/plugins` + `/plugin-index.json`) at runtime — the site updates and the gallery follows, with no extra deployment.
 - **Bilingual**: plugin summaries load in zh or en to match the DSH UI language.
-- **Search / category filter / sort**: name-and-summary search, six-category filter, and sorting by stars / updated time / name.
+- **Search / category filter / sort**: search by name or summary, filter by category, and sort by stars, update time, or name. You can also paste an exact plugin ID, npm package name, keyword, or GitHub install spec such as `github:owner/repo`.
 - **Copy the install command**: `dsh plugin --profile web add github:<owner>/<repo>`.
 - **GitHub links**: every card opens the plugin repo and shows stars, license, publisher, last-updated time, and cover.
 - **Safety boundary**: all remote fields are sanitized and URLs re-validated against the DSH Community Market contract; no install scripts or credentials ever pass through.
@@ -50,7 +50,7 @@ It reuses the standard catalog-source contract dsh.plus already publishes ([`/ca
 npm install
 npm run typecheck   # both host and client projects
 npm run build       # tsc (host) + tsdown (client)
-npm run check       # typecheck + build + preflight guard
+npm run check       # typecheck + search tests + build + preflight guard
 ```
 
 Artifacts: `lib/` (host, ESM) + `client/client.js` (browser factory bundle, committed). `prepack` builds and runs `preflight`, which asserts the `cordis.patch.yml` name and bundle loader id match the package name.
@@ -66,6 +66,7 @@ src/
 └── client/              # browser half (bundled by tsdown)
     ├── index.ts         # registers settings.section
     ├── CatalogSection.tsx   # gallery UI
+    ├── search.ts            # catalog search and install spec display
     ├── styles.ts        # styles following DSH design tokens
     ├── locales.ts       # zh/en dictionaries
     └── types.ts         # catalog data types

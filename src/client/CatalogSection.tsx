@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { matchesQuery, shortSpec } from './search.ts'
 import {
   CATEGORY_IDS,
   type CatalogEntry,
@@ -34,14 +35,6 @@ function hueOf(name: string): number {
 function formatStars(stars: number): string {
   if (stars >= 1000) return (stars / 1000).toFixed(1).replace(/\.0$/, '') + 'k'
   return String(stars)
-}
-
-/** `dsh plugin --profile web add github:owner/repo` -> `github:owner/repo`.
- * The full command stays on the title tooltip and is what Copy writes. */
-function shortSpec(install: string): string {
-  const marker = ' add '
-  const index = install.indexOf(marker)
-  return index === -1 ? install : install.slice(index + marker.length)
 }
 
 async function copyText(text: string): Promise<boolean> {
@@ -124,11 +117,7 @@ export function CatalogSection({ t, locale }: { t: Translate; locale: LocaleRef 
     const q = query.trim().toLowerCase()
     const list = entries.filter((entry) => {
       if (category !== 'all' && !entry.categories.includes(category)) return false
-      if (q === '') return true
-      const haystack = [entry.name, entry.summary, entry.publisher ?? '', ...entry.categories]
-        .join('\u0000')
-        .toLowerCase()
-      return haystack.includes(q)
+      return matchesQuery(entry, q)
     })
     const sorted = [...list]
     switch (sort) {

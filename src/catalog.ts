@@ -16,6 +16,7 @@ export interface CatalogEntry {
   summary: string
   description?: string
   categories: string[]
+  searchTerms?: string[]
   repository: string
   homepage?: string
   publisher?: string
@@ -122,6 +123,21 @@ function toEntry(raw: unknown, stars: Map<string, number>): CatalogEntry | null 
         .slice(0, 8)
     : []
 
+  // Search hints only. Install commands continue to come from the repository URL.
+  // Read one extra character so oversized terms can be skipped instead of matching a truncated alias.
+  const pkg = item.package as { registry?: unknown; name?: unknown } | null
+  const searchTerms: string[] = []
+  if (pkg?.registry === 'npm') {
+    const name = safeString(pkg.name, 215)
+    if (name && name.length <= 214) searchTerms.push(name)
+  }
+  if (Array.isArray(item.keywords)) {
+    for (const value of item.keywords.slice(0, 32)) {
+      const keyword = safeString(value, 81)
+      if (keyword && keyword.length <= 80) searchTerms.push(keyword)
+    }
+  }
+
   const description = safeString(item.description, 4000)
   const cover = safeUrl((item.media as { icon?: { url?: unknown } } | undefined)?.icon?.url)
 
@@ -133,6 +149,7 @@ function toEntry(raw: unknown, stars: Map<string, number>): CatalogEntry | null 
     summary,
     description: description || undefined,
     categories,
+    searchTerms: searchTerms.length ? searchTerms : undefined,
     repository,
     homepage: safeUrl(item.homepage),
     publisher: safeString((item.publisher as { name?: unknown } | undefined)?.name, 120) || undefined,
